@@ -132,6 +132,38 @@ func TestResolveRequestURLErrors(t *testing.T) {
 	assert.Contains(t, err.Error(), "error parsing service URL")
 }
 
+func TestResolveRequestURLDotSegments(t *testing.T) {
+	for _, value := range []string{".", ".."} {
+		request := setup()
+		pathParams := map[string]string{
+			"workspace_id": "ws1",
+			"message_id":   value,
+		}
+		_, err := request.ResolveRequestURL("https://host.com/assistant", "v1/workspaces/{workspace_id}/message/{message_id}", pathParams)
+		assert.NotNil(t, err)
+		assert.Contains(t, err.Error(), "path parameter 'message_id' must not be '.' or '..'")
+	}
+
+	// Other values containing dots are still allowed and encoded as before.
+	request := setup()
+	pathParams := map[string]string{
+		"workspace_id": "...",
+		"message_id":   "a/..",
+	}
+	_, err := request.ResolveRequestURL("https://host.com/assistant", "v1/workspaces/{workspace_id}/message/{message_id}", pathParams)
+	assert.Nil(t, err)
+	assert.Equal(t, "https://host.com/assistant/v1/workspaces/.../message/a%2F..", request.URL.String())
+}
+
+func TestConstructHTTPURLDotSegments(t *testing.T) {
+	for _, value := range []string{".", "..", "../x", "x/../..", "a/./b"} {
+		request := setup()
+		_, err := request.ConstructHTTPURL("https://host.com", []string{"v1/workspaces", "message"}, []string{"xxxxx", value})
+		assert.NotNil(t, err)
+		assert.Contains(t, err.Error(), "path parameter '[1]' must not be '.' or '..'")
+	}
+}
+
 func TestConstructHTTPURL(t *testing.T) {
 	endPoint := "https://api.us-south.assistant.watson.cloud.ibm.com"
 	pathSegments := []string{"v1/workspaces", "message"}
