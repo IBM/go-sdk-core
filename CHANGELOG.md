@@ -1,3 +1,10 @@
+## [5.25.5](https://github.com/IBM/go-sdk-core/compare/v5.25.4...v5.25.5) (2026-12-16)
+
+
+### Bug Fixes
+
+* reject '.' and '..' path parameter values ([#315](https://github.com/IBM/go-sdk-core/issues/315)) ([92c447f](https://github.com/IBM/go-sdk-core/commit/92c447f7a2331141eb38ac93a0cab26173f8d08f))
+
 ## [5.25.4](https://github.com/IBM/go-sdk-core/compare/v5.25.3...v5.25.4) (2026-11-17)
 
 
