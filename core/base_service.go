@@ -672,7 +672,7 @@ func getErrorCode(responseMap map[string]any) string {
 	if _, ok := responseMap["errors"]; ok {
 		var errors Errors
 		responseBuffer, _ := json.Marshal(responseMap)
-		if err := json.Unmarshal(responseBuffer, &errors); err == nil {
+		if err := json.Unmarshal(responseBuffer, &errors); err == nil && len(errors.Errors) > 0 {
 			return errors.Errors[0].Code
 		}
 	}

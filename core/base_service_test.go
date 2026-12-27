@@ -2200,6 +2200,10 @@ func TestGetErrorCode(t *testing.T) {
 	}
 
 	assert.Empty(t, getErrorCode(resp))
+
+	// The "errors" field is present but empty.
+	assert.Empty(t, getErrorCode(map[string]interface{}{"errors": []interface{}{}}))
+	assert.Empty(t, getErrorCode(map[string]interface{}{"errors": nil}))
 }
 
 func TestErrorMessage(t *testing.T) {
