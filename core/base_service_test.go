@@ -1203,6 +1203,19 @@ func TestDisableSSLVerification(t *testing.T) {
 	service.DisableSSLVerification()
 	assert.NotNil(t, service.Client)
 	assert.True(t, service.IsSSLDisabled())
+
+	// Disabling SSL verification on a clone must not affect the original service
+	for _, retries := range []bool{false, true} {
+		service, _ = NewBaseService(options)
+		if retries {
+			service.EnableRetries(3, 30*time.Second)
+		}
+		clone := service.Clone()
+		clone.DisableSSLVerification()
+		assert.True(t, clone.IsSSLDisabled())
+		assert.Equal(t, retries, isRetryableClient(clone.Client))
+		assert.False(t, service.IsSSLDisabled())
+	}
 }
 
 func TestDisableSSLVerificationWithRetries(t *testing.T) {

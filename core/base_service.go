@@ -282,6 +282,10 @@ func (service *BaseService) DisableSSLVerification() {
 
 	client := service.GetHTTPClient()
 	if tr, ok := client.Transport.(*http.Transport); tr != nil && ok {
+		// Work on a copy of the client and its transport, so that other
+		// services sharing them (e.g. a clone) are not affected.
+		tr = tr.Clone()
+
 		// If no TLS config, then create a new one.
 		if tr.TLSClientConfig == nil {
 			tr.TLSClientConfig = &tls.Config{} // #nosec G402
@@ -289,6 +293,18 @@ func (service *BaseService) DisableSSLVerification() {
 
 		// Disable server ssl cert & hostname verification.
 		tr.TLSClientConfig.InsecureSkipVerify = true // #nosec G402
+
+		newClient := *client
+		newClient.Transport = tr
+		if isRetryableClient(service.Client) {
+			oldRetryClient := service.Client.Transport.(*retryablehttp.RoundTripper).Client
+			retryClient := NewRetryableClientWithHTTPClient(&newClient)
+			retryClient.RetryMax = oldRetryClient.RetryMax
+			retryClient.RetryWaitMax = oldRetryClient.RetryWaitMax
+			service.Client = retryClient.StandardClient()
+		} else {
+			service.Client = &newClient
+		}
 	}
 	GetLogger().Debug("Disabled SSL verification in HTTP client")
 }
